@@ -2,7 +2,7 @@ package stories
 
 import (
 	"crypto/rand"
-	"fmt"
+	"errors"
 	"math/big"
 )
 
@@ -16,17 +16,17 @@ func getRand(m int) (int, error) {
 	return i, nil
 }
 
-func ifaceToStringSlice(i interface{}) ([]string, error) {
-	iSlice, ok := i.([]interface{})
+func ifaceToStringSlice(i any) ([]string, error) {
+	iSlice, ok := i.([]any)
 	if !ok {
-		return []string{}, fmt.Errorf("YAML section is not a list")
+		return []string{}, errors.New("YAML section is not a list")
 	}
 
 	list := make([]string, len(iSlice))
 	for index, iStr := range iSlice {
 		str, ok := iStr.(string)
 		if !ok {
-			return list, fmt.Errorf("YAML entry not a string")
+			return list, errors.New("YAML entry not a string")
 		}
 		list[index] = str
 	}

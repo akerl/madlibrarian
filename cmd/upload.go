@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/akerl/madlibrarian/stories"
@@ -9,8 +10,11 @@ import (
 )
 
 func uploadRunner(_ *cobra.Command, args []string) error {
+	//revive:disable-next-line:add-constant
 	if len(args) != 3 {
-		return fmt.Errorf("invalid arguments provided. See --help for more info")
+		return errors.New(
+			"invalid arguments provided. See --help for more info",
+		)
 	}
 
 	path := args[0]

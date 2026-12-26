@@ -1,3 +1,4 @@
+// Package stories defines configured template/quote combinations
 package stories
 
 import (
@@ -27,7 +28,7 @@ type Metadata struct {
 // Story is metadata plus a set of variable chunks
 type Story struct {
 	Meta     Metadata
-	Data     map[string]interface{}
+	Data     map[string]any
 	author   author
 	template *template.Template
 }
@@ -84,6 +85,8 @@ func NewStoryFromText(text []byte) (Story, error) {
 }
 
 // Init sets up initial state for the Story object
+//
+//revive:disable-next-line:cognitive-complexity
 func (s *Story) Init() error {
 	if s.Meta.Type == "" {
 		s.Meta.Type = defaultType

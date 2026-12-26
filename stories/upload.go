@@ -56,6 +56,6 @@ func (s *s3SessionObj) Client() *s3.S3 {
 	return s.client
 }
 
-func makeS3Key(prefix, chunk string, key interface{}) string {
+func makeS3Key(prefix, chunk string, key any) string {
 	return fmt.Sprintf("%s/%s/%v", prefix, chunk, key)
 }

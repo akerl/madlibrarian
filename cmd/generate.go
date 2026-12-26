@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/akerl/madlibrarian/stories"
@@ -9,7 +10,7 @@ import (
 
 func generateRunner(_ *cobra.Command, args []string) error {
 	if len(args) != 1 {
-		return fmt.Errorf("no config path provided. See --help for more info")
+		return errors.New("no config path provided. See --help for more info")
 	}
 
 	path := args[0]

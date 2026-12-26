@@ -1,6 +1,7 @@
 package stories
 
 import (
+	"errors"
 	"fmt"
 	"io/ioutil"
 	"strconv"
@@ -13,20 +14,23 @@ import (
 type s3Author struct {
 }
 
-func (sa s3Author) Upload(_ *Story, _, _ string) (*Story, error) {
-	return &Story{}, fmt.Errorf("uploading doesn't make sense for S3-backed stories")
+func (s3Author) Upload(_ *Story, _, _ string) (*Story, error) {
+	return &Story{}, errors.New(
+		"uploading doesn't make sense for S3-backed stories")
 }
 
-func (sa s3Author) Funcs(s *Story) (template.FuncMap, error) {
+//revive:disable-next-line:cognitive-complexity
+func (s3Author) Funcs(s *Story) (template.FuncMap, error) {
 	funcMap := template.FuncMap{}
 
 	s3InfoIface, ok := s.Data["s3"]
 	if !ok {
-		return funcMap, fmt.Errorf("no S3 section in YAML")
+		return funcMap, errors.New("no S3 section in YAML")
 	}
-	s3InfoRaw, ok := s3InfoIface.(map[interface{}]interface{})
+	s3InfoRaw, ok := s3InfoIface.(map[any]any)
 	if !ok {
-		return funcMap, fmt.Errorf("s3 section is not a map of strings to strings")
+		return funcMap, errors.New(
+			"s3 section is not a map of strings to strings")
 	}
 
 	s3Info := make(map[string]string)
@@ -44,7 +48,7 @@ func (sa s3Author) Funcs(s *Story) (template.FuncMap, error) {
 
 	chunksIface, ok := s.Data["chunks"]
 	if !ok {
-		return funcMap, fmt.Errorf("chunks not defined")
+		return funcMap, errors.New("chunks not defined")
 	}
 	chunks, err := ifaceToStringSlice(chunksIface)
 	if err != nil {
@@ -57,15 +61,17 @@ func (sa s3Author) Funcs(s *Story) (template.FuncMap, error) {
 	return funcMap, nil
 }
 
+//revive:disable-next-line:line-length-limit
+//revive:disable-next-line:cognitive-complexity
 func s3Randomizer(s3Info map[string]string, chunk string) func() (string, error) {
 	return func() (string, error) {
 		bucket, ok := s3Info["bucket"]
 		if !ok {
-			return "", fmt.Errorf("no bucket in config")
+			return "", errors.New("no bucket in config")
 		}
 		prefix, ok := s3Info["prefix"]
 		if !ok {
-			return "", fmt.Errorf("no prefix in config")
+			return "", errors.New("no prefix in config")
 		}
 
 		client := s3Session.Client()

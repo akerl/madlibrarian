@@ -30,7 +30,7 @@ func (la localAuthor) Upload(s *Story, bucket, prefix string) (*Story, error) {
 			Type:     "s3",
 			Template: s.Meta.Template,
 		},
-		Data: map[string]interface{}{
+		Data: map[string]any{
 			"s3": map[string]string{
 				"bucket": bucket,
 				"prefix": prefix,
@@ -41,10 +41,12 @@ func (la localAuthor) Upload(s *Story, bucket, prefix string) (*Story, error) {
 	return &newStory, nil
 }
 
+//revive:disable-next-line:line-length-limit
 func (la localAuthor) uploadChunk(bucket, prefix, chunk string, list []string) error {
 	counter := -1
 	for _, line := range list {
 		counter++
+		//revive:disable-next-line:line-length-limit
 		if err := la.uploadItem(bucket, prefix, chunk, counter, line); err != nil {
 			return err
 		}
@@ -54,13 +56,13 @@ func (la localAuthor) uploadChunk(bucket, prefix, chunk string, list []string) e
 	return la.uploadFile(bucket, key, counterStr)
 }
 
-//revive:disable-next-line:argument-limit
+//revive:disable-next-line:line-length-limit
 func (la localAuthor) uploadItem(bucket, prefix, chunk string, counter int, line string) error {
 	key := makeS3Key(prefix, chunk, counter)
 	return la.uploadFile(bucket, key, line)
 }
 
-func (la localAuthor) uploadFile(bucket, key, body string) error {
+func (localAuthor) uploadFile(bucket, key, body string) error {
 	uploader := s3Session.Uploader()
 	_, err := uploader.Upload(&s3manager.UploadInput{
 		Bucket: aws.String(bucket),
@@ -82,7 +84,7 @@ func (la localAuthor) Funcs(s *Story) (template.FuncMap, error) {
 	return funcMap, nil
 }
 
-func (la localAuthor) chunks(s *Story) (map[string][]string, error) {
+func (localAuthor) chunks(s *Story) (map[string][]string, error) {
 	result := make(map[string][]string)
 	for name, iface := range s.Data {
 		list, err := ifaceToStringSlice(iface)

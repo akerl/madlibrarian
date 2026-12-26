@@ -1,3 +1,4 @@
+// madlibrarian generates quotes from custom input and templates
 package main
 
 import (
